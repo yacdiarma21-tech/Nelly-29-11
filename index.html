@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pour Nelly — 29 Novembre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #120b18;
+      --bg-plum: #21122a;
+      --card-bg: rgba(34, 20, 44, 0.78);
+      --border-gold: rgba(235, 198, 134, 0.28);
+      --gold: #ebc686;
+      --gold-bright: #f8dfa9;
+      --champagne: #f5efe6;
+      --text-muted: #cbbdd4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 15%, #2e173b 0%, var(--bg-plum) 42%, var(--bg-deep) 100%);
+      color: var(--champagne);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 88px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .glow {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 198, 134, 0.14) 0%, rgba(235, 198, 134, 0) 70%);
+      top: -80px;
+      right: -60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Écran d'accueil (enveloppe / carte fermée) */
+    .intro-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 48px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .intro-card.hidden {
+      display: none;
+    }
+
+    .date-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      background: rgba(235, 198, 134, 0.06);
+    }
+
+    .intro-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.1rem, 6vw, 3rem);
+      font-weight: 600;
+      color: var(--gold-bright);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .intro-sub {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      max-width: 420px;
+      margin: 0 auto 32px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #f3d49b 0%, #d9a75c 100%);
+      color: #1b1022;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 15px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(217, 167, 92, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(217, 167, 92, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Carte du message */
+    .message-card {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 36px 26px 32px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .message-card.visible {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(235, 198, 134, 0.16);
+      padding-bottom: 20px;
+      margin-bottom: 26px;
+    }
+
+    .card-header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.9rem, 5vw, 2.5rem);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .para {
+      font-size: 1.03rem;
+      line-height: 1.72;
+      color: var(--champagne);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .para.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .para.first-line {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .para.closing-line {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.38rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-top: 6px;
+    }
+
+    .signature-display {
+      margin-top: 24px;
+      text-align: right;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .signature-display.shown {
+      opacity: 1;
+    }
+
+    .card-actions {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(235, 198, 134, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-gold);
+      background: rgba(235, 198, 134, 0.08);
+      color: var(--gold-bright);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 11px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(235, 198, 134, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Barre discrète d'édition en bas (masquée en vue destinataire) */
+    .admin-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+      background: rgba(22, 13, 29, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(235, 198, 134, 0.22);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .admin-bar.hidden {
+      display: none !important;
+    }
+
+    .admin-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .admin-btn:hover {
+      color: var(--gold-bright);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Tiroir / Modale d'édition */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 4, 12, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #1b1024;
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .drawer h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--gold-bright);
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(235, 198, 134, 0.24);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--champagne);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .field textarea {
+      min-height: 220px;
+      resize: vertical;
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #2b1938;
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 600px) {
+      .intro-card { padding: 60px 44px; }
+      .message-card { padding: 44px 40px 38px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="glow"></div>
+  <div class="toast" id="toast">Lien copié dans le presse-papiers</div>
+
+  <main class="container">
+    <!-- Carte d'ouverture -->
+    <section class="intro-card" id="introCard">
+      <div class="date-badge" id="badgeDate">29 Novembre</div>
+      <h1 class="intro-title" id="introTitle">Pour Nelly</h1>
+      <p class="intro-sub">Un mot écrit spécialement pour toi aujourd'hui. Prends deux minutes, respire, et ouvre quand tu es prête.</p>
+      <button class="btn-primary" id="openBtn">Ouvrir ton message ✨</button>
+    </section>
+
+    <!-- Carte du message révélé -->
+    <article class="message-card" id="messageCard">
+      <header class="card-header">
+        <div class="date-badge" id="cardDate">29 Novembre</div>
+        <h1 id="cardRecipient">Pour Nelly</h1>
+      </header>
+
+      <div class="paragraphs" id="paragraphsContainer"></div>
+      <div class="signature-display" id="signatureDisplay"></div>
+
+      <div class="card-actions">
+        <button class="btn-secondary" id="celebrateBtn">Célébrer 🎂</button>
+        <button class="btn-secondary" id="replayBtn">Relire depuis le début</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- Barre discrète d'édition (masquée automatiquement si ?view=nelly) -->
+  <div class="admin-bar" id="adminBar">
+    <button class="admin-btn" id="editDrawerBtn">✏️ Modifier</button>
+    <button class="admin-btn" id="copyRecipientLinkBtn">🔗 Copier lien destinataire</button>
+    <button class="admin-btn" id="previewRecipientBtn">👁️ Vue destinataire</button>
+  </div>
+
+  <!-- Tiroir de personnalisation -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <h2>Personnaliser le message</h2>
+      <div class="field">
+        <label for="inputTo">Destinataire</label>
+        <input type="text" id="inputTo" value="Nelly" />
+      </div>
+      <div class="field">
+        <label for="inputDate">Date affichée</label>
+        <input type="text" id="inputDate" value="29 Novembre" />
+      </div>
+      <div class="field">
+        <label for="inputFrom">Signature (optionnelle)</label>
+        <input type="text" id="inputFrom" placeholder="Laisser vide ou mettre ton prénom..." />
+      </div>
+      <div class="field">
+        <label for="inputMsg">Message (sépare les paragraphes par une ligne vide)</label>
+        <textarea id="inputMsg"></textarea>
+      </div>
+      <div class="drawer-actions">
+        <button class="btn-secondary" id="closeDrawerBtn">Annuler</button>
+        <button class="btn-primary" id="saveDrawerBtn">Appliquer & Copier le lien</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DATA = {
+      to: "Nelly",
+      date: "29 Novembre",
+      from: "",
+      msg: `Joyeux anniversaire Nelly 🎂
+
+Bon.. Je savais pas trop comment m’y prendre.. donc je vais te parler comme je parle d’habitude..
+
+Tu sais ce que je pense de toi ? T’es quelqu’un de bien.. Vraiment. Même quand toi tu fais comme si c’était rien..
+
+T’es douce à l’intérieur.. mais ça certains en ont abusé.. T’es capable de donner plus que ce que tu as pour aider quelqu’un. Tu devrais penser un peu à toi aussi..
+
+Tu fais des efforts pour t’améliorer.. Tu doutes de toi des fois.. mais tu le sais et tu bosses dessus. Moi je trouve ça fort..
+
+Ta famille tu les aimes à fond, même quand ils te font mal.. Et ta maman je sais qu’elle te manque et que le passé te rattrape des fois.. Mais tu continues d’avancer même si c'est dure.. je suis sûr qu'elle est fière de toi.
+
+bien que très émotionnel tu arrives a t'ouvrir !! Pour moi c'est du suicide mais je trouve ça courageux.. tu as tes défauts mais bon tout le monde en as donc ne t'en fais pas si on te reproche un truc.. Apprend plus à écouter que a donner ton avis tu vas plus apprendre des autres et moin t'exposer 🙄🙄🤍
+
+Bref. Aujourd’hui pas de stress pas de « ça va » pour faire plaisir.. Tu manges du gâteau tu ris tu profites.. t'es pas a côté j'allais te faire un gros câlin !! (je sens très bon tkt😌) Et pour ton mari biologique..je sais pas quoi dire 😅😅 je te souhaite de le trouver..
+
+Essaie d'avoir cette journée pour toi et uniquement pour toi.. respire pour toi dépense pour toi mangé pour toi fait ce que tu veux mais pour toi.. fait toi plaisir petite.. 🥳🥳
+
+Joyeux anniversaire encore ✨`
+    };
+
+    function encodeUTF8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeUTF8Base64(b64) {
+      let norm = b64.replace(/-/g, "+").replace(/_/g, "/");
+      while (norm.length % 4) norm += "=";
+      const bin = atob(norm);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    let state = { ...DEFAULT_DATA };
+
+    if (params.get("d")) {
+      try {
+        const parsed = JSON.parse(decodeUTF8Base64(params.get("d")));
+        state = { ...state, ...parsed };
+      } catch (e) {}
+    }
+
+    const isRecipientView = params.get("view") === "nelly" || params.get("mode") === "view";
+    const adminBar = document.getElementById("adminBar");
+    if (isRecipientView) {
+      adminBar.classList.add("hidden");
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function renderMeta() {
+      document.title = `Pour ${state.to} — ${state.date}`;
+      document.getElementById("badgeDate").textContent = state.date;
+      document.getElementById("cardDate").textContent = state.date;
+      document.getElementById("introTitle").textContent = `Pour ${state.to}`;
+      document.getElementById("cardRecipient").textContent = `Pour ${state.to}`;
+
+      const sigEl = document.getElementById("signatureDisplay");
+      if (state.from && state.from.trim()) {
+        sigEl.textContent = `— ${state.from.trim()}`;
+        sigEl.style.display = "block";
+      } else {
+        sigEl.textContent = "";
+        sigEl.style.display = "none";
+      }
+    }
+
+    let revealTimers = [];
+    function clearRevealTimers() {
+      revealTimers.forEach(t => clearTimeout(t));
+      revealTimers = [];
+    }
+
+    function renderParagraphsAndReveal() {
+      clearRevealTimers();
+      const container = document.getElementById("paragraphsContainer");
+      const sigEl = document.getElementById("signatureDisplay");
+      sigEl.classList.remove("shown");
+      container.innerHTML = "";
+
+      const blocks = state.msg
+        .split(/
+\s*
+/)
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      blocks.forEach((text, idx) => {
+        const p = document.createElement("p");
+        p.className = "para";
+        if (idx === 0) p.classList.add("first-line");
+        if (idx === blocks.length - 1) p.classList.add("closing-line");
+        p.innerHTML = text.replace(/
+/g, "<br>");
+        container.appendChild(p);
+
+        const timer = setTimeout(() => {
+          p.classList.add("shown");
+        }, 160 + idx * 420);
+        revealTimers.push(timer);
+      });
+
+      const endTimer = setTimeout(() => {
+        if (state.from && state.from.trim()) sigEl.classList.add("shown");
+      }, 220 + blocks.length * 420);
+      revealTimers.push(endTimer);
+    }
+
+    // Confettis dorés et blancs
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 95) {
+      const colors = ["#ebc686", "#f8dfa9", "#ffffff", "#d9a75c", "#f3e5d0"];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.4,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: 2 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.12,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.92
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > canvas.height - 60) p.alpha -= 0.015;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      particles = particles.filter(p => p.alpha > 0 && p.y < canvas.height + 40);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    document.getElementById("openBtn").addEventListener("click", () => {
+      document.getElementById("introCard").classList.add("hidden");
+      document.getElementById("messageCard").classList.add("visible");
+      renderParagraphsAndReveal();
+      launchConfetti(110);
+    });
+
+    document.getElementById("celebrateBtn").addEventListener("click", () => {
+      launchConfetti(90);
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      renderParagraphsAndReveal();
+    });
+
+    function buildRecipientUrl() {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("view", "nelly");
+      const isDefault =
+        state.to === DEFAULT_DATA.to &&
+        state.date === DEFAULT_DATA.date &&
+        state.from === DEFAULT_DATA.from &&
+        state.msg === DEFAULT_DATA.msg;
+
+      if (!isDefault) {
+        url.searchParams.set("d", encodeUTF8Base64(JSON.stringify(state)));
+      }
+      return url.toString();
+    }
+
+    document.getElementById("copyRecipientLinkBtn").addEventListener("click", async () => {
+      const link = buildRecipientUrl();
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Lien destinataire copié !");
+      } catch {
+        prompt("Copie ce lien pour l'envoyer :", link);
+      }
+    });
+
+    document.getElementById("previewRecipientBtn").addEventListener("click", () => {
+      adminBar.classList.add("hidden");
+      showToast("Mode vue destinataire activé");
+    });
+
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    document.getElementById("editDrawerBtn").addEventListener("click", () => {
+      document.getElementById("inputTo").value = state.to;
+      document.getElementById("inputDate").value = state.date;
+      document.getElementById("inputFrom").value = state.from;
+      document.getElementById("inputMsg").value = state.msg;
+      drawerBackdrop.classList.add("open");
+    });
+
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => {
+      drawerBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("saveDrawerBtn").addEventListener("click", async () => {
+      state.to = document.getElementById("inputTo").value.trim() || "Nelly";
+      state.date = document.getElementById("inputDate").value.trim() || "29 Novembre";
+      state.from = document.getElementById("inputFrom").value;
+      state.msg = document.getElementById("inputMsg").value;
+
+      renderMeta();
+      if (document.getElementById("messageCard").classList.contains("visible")) {
+        renderParagraphsAndReveal();
+      }
+      drawerBackdrop.classList.remove("open");
+
+      const link = buildRecipientUrl();
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Modifications enregistrées et lien copié !");
+      } catch {
+        showToast("Modifications enregistrées");
+      }
+    });
+
+    renderMeta();
+  </script>
+</body>
+</html>
